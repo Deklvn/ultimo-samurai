@@ -52,6 +52,24 @@
         </dl>
       </article>
 
+      <article id="pannello-strutture" class="pannello strutture" aria-labelledby="titolo-strutture" aria-busy="false">
+        <h2 id="titolo-strutture"><span lang="ja" aria-hidden="true">建物</span> Strutture tagliate</h2>
+        <p id="stato-strutture" class="stato" role="status" aria-live="polite">Dopo uno swing cerco le strutture dentro lo spicchio del taglio.</p>
+        <p id="caricamento-strutture" class="caricamento" hidden>
+          <span class="enso" aria-hidden="true"></span>
+          Cerco le strutture su OpenStreetMap…
+        </p>
+        <div id="risultato-strutture" hidden>
+          <p class="conteggio">
+            <span id="numero-edifici" class="numero-grande">0</span>
+            <span id="testo-edifici">edifici tagliati</span>
+          </p>
+          <ol id="elenco-strutture" class="elenco-strutture"></ol>
+          <p id="nessuna-struttura" class="stato" hidden>Nessuna struttura con un nome dentro lo spicchio.</p>
+          <p class="fonte">Dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributori di OpenStreetMap</a></p>
+        </div>
+      </article>
+
       <article class="pannello" aria-labelledby="titolo-gps">
         <h2 id="titolo-gps"><span lang="ja" aria-hidden="true">位置</span> Posizione</h2>
         <dl class="valori">
@@ -86,6 +104,7 @@
 
   <script src="sensori.js"></script>
   <script src="armi.js"></script>
+  <script src="strutture.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

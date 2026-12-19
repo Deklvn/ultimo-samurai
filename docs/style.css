@@ -415,6 +415,87 @@ body {
   }
 }
 
+/* ---------- Pannello delle strutture tagliate ---------- */
+.caricamento {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+}
+
+/* cerchio ensō di pennello che gira mentre si aspetta */
+.enso {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 0.25rem solid var(--vermiglione);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: giro 0.9s linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.conteggio {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.conteggio .numero-grande {
+  margin: 0;
+  color: var(--vermiglione);
+}
+
+.elenco-strutture {
+  margin: 0;
+  padding-left: 1.6rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.elenco-strutture li {
+  border-bottom: 1px dashed rgb(28 26 23 / 0.2);
+  padding-bottom: 0.35rem;
+}
+
+.elenco-strutture li::marker {
+  color: var(--vermiglione);
+  font-weight: 800;
+}
+
+.struttura-nome {
+  display: block;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.struttura-dettagli {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--inchiostro-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.fonte {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--inchiostro-tenue);
+}
+
+.fonte a {
+  color: inherit;
+}
+
 /* ---------- Piè di pagina ---------- */
 .piede {
   padding-bottom: env(safe-area-inset-bottom);
@@ -427,6 +508,11 @@ body {
   }
 
   .taglio.appena {
+    animation: none;
+  }
+
+  /* senza rotazione resta un cerchio aperto fermo, il testo dice che si sta cercando */
+  .enso {
     animation: none;
   }
 }
