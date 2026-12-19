@@ -7,6 +7,7 @@
 
   const S = window.Sensori;
   const A = window.Armi;
+  const St = window.Strutture;
   const $ = (id) => document.getElementById(id);
 
   const elementi = {
@@ -33,6 +34,14 @@
     taglioDirezione: $("taglio-direzione"),
     taglioRaggio: $("taglio-raggio"),
     taglioSpicchio: $("taglio-spicchio"),
+    pannelloStrutture: $("pannello-strutture"),
+    statoStrutture: $("stato-strutture"),
+    caricamentoStrutture: $("caricamento-strutture"),
+    risultatoStrutture: $("risultato-strutture"),
+    numeroEdifici: $("numero-edifici"),
+    testoEdifici: $("testo-edifici"),
+    elencoStrutture: $("elenco-strutture"),
+    nessunaStruttura: $("nessuna-struttura"),
   };
 
   // Ultimi valori letti dai sensori.
@@ -44,10 +53,21 @@
     disegnoPrenotato: false,
     armaScelta: A.ARMI[0],
     swing: A.statoSwingIniziale(),
+    posizione: null, // { lat, lon } dall'ultima lettura del GPS
+  };
+
+  // Ricerca delle strutture: mai due insieme e almeno 10 s tra una e l'altra.
+  const ricerca = {
+    inCorso: false,
+    ultimaFine: null, // quando è finita l'ultima ricerca (Date.now())
+    inAttesa: null, // l'ultimo swing che aspetta il suo turno
+    timer: null,
   };
 
   // Dopo questo tempo senza dati, avvisa che il sensore forse non c'è.
   const ATTESA_SENSORE_MS = 4000;
+  // Se il servizio non risponde entro questo tempo, si smette di aspettare.
+  const ATTESA_MASSIMA_RICERCA_MS = (St.TIMEOUT_SERVER_S + 10) * 1000;
 
   function scriviStato(elemento, testo, errore) {
     elemento.textContent = testo;
@@ -79,6 +99,7 @@
         elementi.latitudine.textContent = S.formattaCoordinata(c.latitude);
         elementi.longitudine.textContent = S.formattaCoordinata(c.longitude);
         elementi.precisione.textContent = S.formattaPrecisione(c.accuracy);
+        stato.posizione = { lat: c.latitude, lon: c.longitude };
         scriviStato(elementi.statoGps, "GPS attivo", false);
       },
       (errore) => {
@@ -146,7 +167,9 @@
       const esito = A.aggiornaSwing(stato.swing, netta, stato.direzione);
       stato.swing = esito.stato;
       if (esito.swing) {
-        mostraTaglio(A.risultatoSwing(esito.swing, stato.armaScelta));
+        const risultato = A.risultatoSwing(esito.swing, stato.armaScelta);
+        mostraTaglio(risultato);
+        chiediRicerca(risultato);
       }
     });
 
@@ -213,6 +236,133 @@
     elementi.pannelloTaglio.classList.remove("appena");
     void elementi.pannelloTaglio.offsetWidth;
     elementi.pannelloTaglio.classList.add("appena");
+  }
+
+  // ---------- Strutture tagliate ----------
+  // I calcoli stanno in strutture.js; qui si fa la richiesta e si aggiorna lo schermo.
+
+  // Dopo uno swing: ricorda il taglio (con la posizione di quel momento) e prova a cercare.
+  // Se arriva un altro swing mentre si aspetta, vale l'ultimo: una sola richiesta per swing al massimo.
+  function chiediRicerca(risultato) {
+    const motivo = St.motivoNessunaRicerca(stato.posizione, risultato);
+    if (motivo !== null) {
+      if (!ricerca.inCorso) scriviStato(elementi.statoStrutture, motivo, true);
+      return;
+    }
+    ricerca.inAttesa = { posizione: { ...stato.posizione }, risultato };
+    provaACercare();
+  }
+
+  function provaACercare() {
+    clearTimeout(ricerca.timer);
+    if (ricerca.inCorso || ricerca.inAttesa === null) return;
+
+    const attesa = St.attesaRicerca(ricerca.ultimaFine, Date.now());
+    if (attesa > 0) {
+      scriviStato(
+        elementi.statoStrutture,
+        "Per non sovraccaricare il servizio, la ricerca parte tra " + Math.ceil(attesa / 1000) + " s…",
+        false,
+      );
+      ricerca.timer = setTimeout(provaACercare, attesa);
+      return;
+    }
+
+    const { posizione, risultato } = ricerca.inAttesa;
+    ricerca.inAttesa = null;
+    cercaStrutture(posizione, risultato);
+  }
+
+  async function cercaStrutture(posizione, risultato) {
+    const punti = St.poligonoTaglio({
+      lat: posizione.lat,
+      lon: posizione.lon,
+      direzione: risultato.direzione,
+      ampiezza: risultato.spicchio,
+      raggio: risultato.raggio,
+    });
+    if (punti === null) return;
+
+    ricerca.inCorso = true;
+    mostraCaricamento(true);
+
+    const controllo = new AbortController();
+    const timerAttesa = setTimeout(() => controllo.abort(), ATTESA_MASSIMA_RICERCA_MS);
+    let esito;
+    try {
+      const risposta = await fetch(St.URL_OVERPASS, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: St.corpoRichiesta(St.costruisciRichiesta(punti)),
+        signal: controllo.signal,
+      });
+      if (!risposta.ok) {
+        esito = { ok: false, messaggio: St.messaggioErrore({ tipo: "http", codice: risposta.status }) };
+      } else {
+        let json = null;
+        try {
+          json = await risposta.json();
+        } catch {
+          json = null; // leggiRisposta lo segnala come risposta non valida
+        }
+        esito = St.leggiRisposta(json, posizione);
+      }
+    } catch (errore) {
+      esito = {
+        ok: false,
+        messaggio: St.messaggioErrore({ tipo: errore.name === "AbortError" ? "tempo" : "rete" }),
+      };
+    } finally {
+      clearTimeout(timerAttesa);
+      ricerca.inCorso = false;
+      ricerca.ultimaFine = Date.now();
+    }
+
+    mostraCaricamento(false);
+    mostraStrutture(esito, risultato);
+    provaACercare(); // se nel frattempo è arrivato un altro swing
+  }
+
+  function mostraCaricamento(attivo) {
+    elementi.caricamentoStrutture.hidden = !attivo;
+    elementi.pannelloStrutture.setAttribute("aria-busy", String(attivo));
+    if (attivo) {
+      elementi.statoStrutture.hidden = true;
+      elementi.risultatoStrutture.hidden = true;
+    }
+  }
+
+  function mostraStrutture(esito, risultato) {
+    elementi.statoStrutture.hidden = false;
+    if (!esito.ok) {
+      scriviStato(elementi.statoStrutture, esito.messaggio, true);
+      return;
+    }
+
+    scriviStato(
+      elementi.statoStrutture,
+      "Taglio di " + A.formattaDistanza(risultato.raggio) + " verso " + S.formattaGradi(risultato.direzione) + ".",
+      false,
+    );
+    elementi.numeroEdifici.textContent = St.formattaNumero(esito.edifici);
+    elementi.testoEdifici.textContent = St.testoEdifici(esito.edifici);
+
+    elementi.elencoStrutture.replaceChildren(
+      ...esito.strutture.map((struttura) => {
+        const voce = document.createElement("li");
+        const nome = document.createElement("span");
+        nome.className = "struttura-nome";
+        nome.textContent = struttura.nome; // textContent: il nome non viene mai letto come HTML
+        const dettagli = document.createElement("span");
+        dettagli.className = "struttura-dettagli";
+        dettagli.textContent = struttura.tipo + " · " + A.formattaDistanza(struttura.distanza);
+        voce.append(nome, dettagli);
+        return voce;
+      }),
+    );
+    elementi.elencoStrutture.hidden = esito.strutture.length === 0;
+    elementi.nessunaStruttura.hidden = esito.strutture.length > 0;
+    elementi.risultatoStrutture.hidden = false;
   }
 
   // ---------- Permessi ----------
