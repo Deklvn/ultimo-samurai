@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ead7">
+  <meta name="description" content="Ultimo Samurai: GPS, bussola e accelerazione del telefono in diretta.">
+  <title>Ultimo Samurai</title>
+
+  <!-- Unica risorsa esterna: il font Shippori Mincho da Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="intestazione">
+    <div class="sole" aria-hidden="true"></div>
+    <p class="kanji" lang="ja" aria-hidden="true">侍</p>
+    <h1 class="titolo">Ultimo Samurai</h1>
+    <div class="onde" aria-hidden="true"></div>
+  </header>
+
+  <main class="contenuto">
+    <p class="avviso" role="note">
+      <span class="avviso-segno" aria-hidden="true">!</span>
+      Tieni forte il telefono
+    </p>
+
+    <section id="inizio" class="inizio">
+      <p>Per mostrare posizione, bussola e movimento servono i permessi del telefono.</p>
+      <button id="attiva" class="hanko" type="button">Attiva sensori</button>
+      <p id="messaggio-inizio" class="messaggio" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dati" class="dati" hidden>
+      <article class="pannello" aria-labelledby="titolo-gps">
+        <h2 id="titolo-gps"><span lang="ja" aria-hidden="true">位置</span> Posizione</h2>
+        <dl class="valori">
+          <div><dt>Latitudine</dt><dd id="latitudine">—</dd></div>
+          <div><dt>Longitudine</dt><dd id="longitudine">—</dd></div>
+          <div><dt>Precisione</dt><dd id="precisione">—</dd></div>
+        </dl>
+        <p id="stato-gps" class="stato" role="status">In attesa del GPS…</p>
+      </article>
+
+      <article class="pannello" aria-labelledby="titolo-bussola">
+        <h2 id="titolo-bussola"><span lang="ja" aria-hidden="true">方位</span> Bussola</h2>
+        <p id="direzione" class="numero-grande">—</p>
+        <p id="stato-bussola" class="stato" role="status">In attesa della bussola…</p>
+      </article>
+
+      <article class="pannello" aria-labelledby="titolo-movimento">
+        <h2 id="titolo-movimento"><span lang="ja" aria-hidden="true">動き</span> Accelerazione</h2>
+        <dl class="valori">
+          <div><dt>Attuale</dt><dd id="accelerazione">—</dd></div>
+          <div><dt>Massima</dt><dd id="massima">—</dd></div>
+        </dl>
+        <p id="stato-movimento" class="stato" role="status">In attesa del movimento…</p>
+        <button id="azzera" class="hanko hanko-piccolo" type="button">Azzera massimo</button>
+      </article>
+    </section>
+  </main>
+
+  <footer class="piede">
+    <div class="onde" aria-hidden="true"></div>
+  </footer>
+
+  <script src="sensori.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

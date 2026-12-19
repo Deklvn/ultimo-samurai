@@ -1,0 +1,318 @@
+/* Ultimo Samurai: stile giapponese tradizionale, pensato prima per il telefono. */
+
+:root {
+  --carta: #f3ead7;          /* carta di riso */
+  --carta-chiara: #f9f4e8;
+  --carta-scura: #e6d9bd;
+  --inchiostro: #1c1a17;     /* nero inchiostro */
+  --inchiostro-tenue: #5b5248;
+  --vermiglione: #c13a25;    /* rosso vermiglione (shu) */
+  --vermiglione-scuro: #9e2e1c;
+  --font: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--inchiostro);
+  background-color: var(--carta);
+  /* leggera grana della carta, con soli gradienti */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(120 90 40 / 0.05) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 80%, rgb(120 90 40 / 0.04) 0 1px, transparent 1.5px);
+  background-size: 7px 7px, 11px 11px;
+  -webkit-tap-highlight-color: transparent;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ---------- Onde seigaiha (solo CSS) ----------
+   Archi concentrici che si sovrappongono a squame.
+   --linea: colore degli archi, --fondo: colore che li separa. */
+.onde {
+  --linea: var(--vermiglione);
+  --fondo: var(--carta);
+  height: 3rem;
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(circle at 100% 150%, var(--fondo) 24%, var(--linea) 24% 28%, var(--fondo) 28% 36%, var(--linea) 36% 40%, transparent 40%),
+    radial-gradient(circle at 0 150%, var(--fondo) 24%, var(--linea) 24% 28%, var(--fondo) 28% 36%, var(--linea) 36% 40%, transparent 40%),
+    radial-gradient(circle at 50% 100%, var(--linea) 10%, var(--fondo) 10% 23%, var(--linea) 23% 30%, var(--fondo) 30% 43%, var(--linea) 43% 50%, var(--fondo) 50% 63%, var(--linea) 63% 71%, transparent 71%),
+    radial-gradient(circle at 100% 50%, var(--linea) 5%, var(--fondo) 5% 15%, var(--linea) 15% 20%, var(--fondo) 20% 29%, var(--linea) 29% 34%, var(--fondo) 34% 44%, var(--linea) 44% 49%, transparent 49%),
+    radial-gradient(circle at 0 50%, var(--linea) 5%, var(--fondo) 5% 15%, var(--linea) 15% 20%, var(--fondo) 20% 29%, var(--linea) 29% 34%, var(--fondo) 34% 44%, var(--linea) 44% 49%, transparent 49%);
+  background-size: 3rem 1.5rem;
+  opacity: 0.35;
+}
+
+/* ---------- Intestazione con il sole nascente ---------- */
+.intestazione {
+  display: grid;
+  justify-items: center;
+  padding-top: calc(1.5rem + env(safe-area-inset-top));
+  text-align: center;
+}
+
+.sole,
+.kanji {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.sole {
+  width: 9.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #d4452e, var(--vermiglione) 60%, var(--vermiglione-scuro));
+  box-shadow: 0 0 0 0.5rem rgb(193 58 37 / 0.12);
+}
+
+.kanji {
+  position: relative;
+  margin: 0;
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--inchiostro);
+}
+
+.titolo {
+  margin: 0.75rem 0 1rem;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+}
+
+.intestazione .onde {
+  width: 100%;
+}
+
+/* ---------- Contenuto ---------- */
+.contenuto {
+  flex: 1;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.avviso {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border: 2px solid var(--inchiostro);
+  border-left: 0.5rem solid var(--vermiglione);
+  background: var(--carta-chiara);
+}
+
+.avviso-segno {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--carta);
+  background: var(--inchiostro);
+  font-size: 1.1rem;
+}
+
+.inizio {
+  text-align: center;
+}
+
+.inizio p {
+  margin: 0 0 1.5rem;
+}
+
+.messaggio {
+  min-height: 1.5em;
+  margin-top: 1.25rem !important;
+  color: var(--vermiglione-scuro);
+  font-weight: 600;
+}
+
+/* ---------- Pulsanti a forma di timbro hanko ---------- */
+.hanko {
+  display: inline-block;
+  min-height: 3.5rem;
+  padding: 0.9rem 1.9rem;
+  font-family: var(--font);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--carta);
+  background-color: var(--vermiglione);
+  /* inchiostro non uniforme, come un timbro vero */
+  background-image:
+    radial-gradient(circle at 18% 28%, rgb(255 255 255 / 0.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 64%, rgb(255 255 255 / 0.12) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 46% 85%, rgb(0 0 0 / 0.08) 0 3px, transparent 4px);
+  background-size: 23px 19px, 17px 13px, 29px 31px;
+  border: 0;
+  border-radius: 0.6rem;
+  /* doppio bordo del sigillo */
+  box-shadow:
+    inset 0 0 0 0.25rem var(--vermiglione),
+    inset 0 0 0 0.375rem var(--carta),
+    0 2px 0 var(--vermiglione-scuro);
+  transform: rotate(-2deg);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+
+.hanko:active {
+  transform: rotate(-2deg) scale(0.95);
+  box-shadow:
+    inset 0 0 0 0.25rem var(--vermiglione),
+    inset 0 0 0 0.375rem var(--carta);
+}
+
+.hanko:focus-visible {
+  outline: 3px solid var(--inchiostro);
+  outline-offset: 4px;
+}
+
+.hanko:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.hanko-piccolo {
+  min-height: 3rem;
+  padding: 0.65rem 1.3rem;
+  font-size: 1.05rem;
+  transform: rotate(1.5deg);
+}
+
+.hanko-piccolo:active {
+  transform: rotate(1.5deg) scale(0.95);
+}
+
+/* ---------- Pannelli dei dati ---------- */
+.dati {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.dati[hidden] {
+  display: none;
+}
+
+.pannello {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--carta-chiara);
+  border: 1px solid rgb(28 26 23 / 0.25);
+  box-shadow: 0.3rem 0.3rem 0 var(--carta-scura);
+}
+
+/* angolo rosso in alto a destra, come un piccolo sigillo */
+.pannello::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--vermiglione);
+  transform: rotate(45deg);
+}
+
+.pannello h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--inchiostro);
+  padding-bottom: 0.35rem;
+}
+
+.pannello h2 span {
+  color: var(--vermiglione);
+  margin-right: 0.35rem;
+}
+
+.valori {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.valori div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px dashed rgb(28 26 23 / 0.2);
+  padding-bottom: 0.3rem;
+}
+
+.valori dt {
+  color: var(--inchiostro-tenue);
+}
+
+.valori dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.numero-grande {
+  margin: 0.25rem 0;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stato {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  color: var(--inchiostro-tenue);
+}
+
+.stato.errore {
+  color: var(--vermiglione-scuro);
+  font-weight: 600;
+}
+
+.pannello .hanko {
+  margin-top: 1rem;
+}
+
+/* ---------- Piè di pagina ---------- */
+.piede {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanko {
+    transition: none;
+  }
+}
