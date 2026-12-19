@@ -6,6 +6,7 @@
   "use strict";
 
   const S = window.Sensori;
+  const A = window.Armi;
   const $ = (id) => document.getElementById(id);
 
   const elementi = {
@@ -23,6 +24,15 @@
     accelerazione: $("accelerazione"),
     massima: $("massima"),
     statoMovimento: $("stato-movimento"),
+    carteArmi: $("carte-armi"),
+    pannelloTaglio: $("pannello-taglio"),
+    invitoTaglio: $("invito-taglio"),
+    valoriTaglio: $("valori-taglio"),
+    taglioArma: $("taglio-arma"),
+    taglioPotenza: $("taglio-potenza"),
+    taglioDirezione: $("taglio-direzione"),
+    taglioRaggio: $("taglio-raggio"),
+    taglioSpicchio: $("taglio-spicchio"),
   };
 
   // Ultimi valori letti dai sensori.
@@ -32,6 +42,8 @@
     massima: null,
     conGravita: false,
     disegnoPrenotato: false,
+    armaScelta: A.ARMI[0],
+    swing: A.statoSwingIniziale(),
   };
 
   // Dopo questo tempo senza dati, avvisa che il sensore forse non c'è.
@@ -128,6 +140,14 @@
       stato.accelerazione = totale;
       stato.massima = S.aggiornaMassimo(stato.massima, totale);
       prenotaDisegno();
+
+      // Swing: si usa l'accelerazione senza gravità, così la soglia vale per tutti i telefoni.
+      const netta = A.accelerazioneNetta(totale, assi.conGravita);
+      const esito = A.aggiornaSwing(stato.swing, netta, stato.direzione);
+      stato.swing = esito.stato;
+      if (esito.swing) {
+        mostraTaglio(A.risultatoSwing(esito.swing, stato.armaScelta));
+      }
     });
 
     setTimeout(() => {
@@ -135,6 +155,64 @@
         scriviStato(elementi.statoMovimento, "Nessun dato: il dispositivo potrebbe non avere l'accelerometro", true);
       }
     }, ATTESA_SENSORE_MS);
+  }
+
+  // ---------- Armi ----------
+  // Le carte si creano dai dati di armi.js, così i valori stanno in un posto solo.
+  function creaCarteArmi() {
+    for (const arma of A.ARMI) {
+      const carta = document.createElement("button");
+      carta.type = "button";
+      carta.className = "carta";
+      carta.dataset.arma = arma.id;
+
+      const kanji = document.createElement("span");
+      kanji.className = "carta-kanji";
+      kanji.lang = "ja";
+      kanji.setAttribute("aria-hidden", "true");
+      kanji.textContent = arma.kanji;
+
+      const nome = document.createElement("span");
+      nome.className = "carta-nome";
+      nome.textContent = arma.nome;
+
+      const dati = document.createElement("span");
+      dati.className = "carta-dati";
+      dati.textContent = A.formattaDistanza(arma.raggioMassimo) + " · " + arma.spicchio + "°";
+
+      carta.append(kanji, nome, dati);
+      carta.addEventListener("click", () => scegliArma(arma.id));
+      elementi.carteArmi.append(carta);
+    }
+    segnaArmaScelta();
+  }
+
+  function scegliArma(id) {
+    const arma = A.trovaArma(id);
+    if (arma === null) return;
+    stato.armaScelta = arma;
+    segnaArmaScelta();
+  }
+
+  function segnaArmaScelta() {
+    for (const carta of elementi.carteArmi.children) {
+      carta.setAttribute("aria-pressed", String(carta.dataset.arma === stato.armaScelta.id));
+    }
+  }
+
+  function mostraTaglio(risultato) {
+    elementi.invitoTaglio.hidden = true;
+    elementi.valoriTaglio.hidden = false;
+    elementi.taglioArma.textContent = risultato.arma.kanji + " " + risultato.arma.nome;
+    elementi.taglioPotenza.textContent = A.formattaPotenza(risultato.potenza);
+    elementi.taglioDirezione.textContent = S.formattaGradi(risultato.direzione);
+    elementi.taglioRaggio.textContent = A.formattaDistanza(risultato.raggio);
+    elementi.taglioSpicchio.textContent = risultato.spicchio + "°";
+
+    // breve lampeggio rosso del pannello (si fa ripartire a ogni taglio)
+    elementi.pannelloTaglio.classList.remove("appena");
+    void elementi.pannelloTaglio.offsetWidth;
+    elementi.pannelloTaglio.classList.add("appena");
   }
 
   // ---------- Permessi ----------
@@ -191,6 +269,7 @@
     );
   }
 
+  creaCarteArmi();
   elementi.attiva.addEventListener("click", attivaSensori);
   elementi.azzera.addEventListener("click", azzeraMassimo);
 })();

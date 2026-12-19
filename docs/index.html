@@ -35,6 +35,23 @@
     </section>
 
     <section id="dati" class="dati" hidden>
+      <article class="pannello" aria-labelledby="titolo-armi">
+        <h2 id="titolo-armi"><span lang="ja" aria-hidden="true">武器</span> Scegli l'arma</h2>
+        <div id="carte-armi" class="carte" role="group" aria-label="Armi"></div>
+      </article>
+
+      <article id="pannello-taglio" class="pannello taglio" aria-labelledby="titolo-taglio">
+        <h2 id="titolo-taglio"><span lang="ja" aria-hidden="true">斬</span> Ultimo taglio</h2>
+        <p id="invito-taglio" class="stato">Fai uno swing con il telefono.</p>
+        <dl id="valori-taglio" class="valori" hidden>
+          <div><dt>Arma</dt><dd id="taglio-arma">—</dd></div>
+          <div><dt>Potenza</dt><dd id="taglio-potenza">—</dd></div>
+          <div><dt>Direzione</dt><dd id="taglio-direzione">—</dd></div>
+          <div><dt>Raggio</dt><dd id="taglio-raggio">—</dd></div>
+          <div><dt>Spicchio</dt><dd id="taglio-spicchio">—</dd></div>
+        </dl>
+      </article>
+
       <article class="pannello" aria-labelledby="titolo-gps">
         <h2 id="titolo-gps"><span lang="ja" aria-hidden="true">位置</span> Posizione</h2>
         <dl class="valori">
@@ -68,6 +85,7 @@
   </footer>
 
   <script src="sensori.js"></script>
+  <script src="armi.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
