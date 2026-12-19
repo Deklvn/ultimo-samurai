@@ -1,0 +1,89 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cerca test Python
+        id: detect
+        run: |
+          if find . -path ./node_modules -prune -o -path ./.venv -prune -o -path ./.git -prune -o \
+               -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "Nessun test Python trovato: salto."
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.detect.outputs.found == 'true'
+        with:
+          python-version: "3.13"
+
+      - name: Installa dipendenze
+        if: steps.detect.outputs.found == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          if [ -f pyproject.toml ]; then pip install -e . || true; fi
+          pip install pytest
+
+      - name: Esegui pytest
+        if: steps.detect.outputs.found == 'true'
+        run: |
+          set +e
+          pytest
+          code=$?
+          # 5 = nessun test raccolto: non è un errore
+          if [ "$code" -eq 5 ]; then exit 0; fi
+          exit $code
+
+  node:
+    name: JavaScript (node --test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cerca test JavaScript
+        id: detect
+        run: |
+          # Stessi pattern che node --test usa di default
+          if find . -path ./node_modules -prune -o -path ./.git -prune -o -type f \
+               \( -name '*.test.js' -o -name '*.test.mjs' -o -name '*.test.cjs' \
+                  -o -name '*-test.js' -o -name '*-test.mjs' -o -name '*-test.cjs' \
+                  -o -name '*_test.js' -o -name '*_test.mjs' -o -name '*_test.cjs' \
+                  -o -name 'test-*.js' -o -name 'test-*.mjs' -o -name 'test-*.cjs' \
+                  -o -name 'test.js'   -o -name 'test.mjs'   -o -name 'test.cjs' \
+                  -o -path '*/test/*.js' -o -path '*/test/*.mjs' -o -path '*/test/*.cjs' \) \
+               -print | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "Nessun test JavaScript trovato: salto."
+          fi
+
+      - uses: actions/setup-node@v5
+        if: steps.detect.outputs.found == 'true'
+        with:
+          node-version: "24"
+
+      - name: Installa dipendenze
+        if: steps.detect.outputs.found == 'true' && hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Esegui node --test
+        if: steps.detect.outputs.found == 'true'
+        run: node --test
