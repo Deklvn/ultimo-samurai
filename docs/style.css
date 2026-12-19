@@ -17,6 +17,11 @@
   box-sizing: border-box;
 }
 
+/* "hidden" deve nascondere sempre, anche gli elementi con display: grid o flex */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -306,13 +311,122 @@ body {
   margin-top: 1rem;
 }
 
+/* ---------- Carte delle armi ---------- */
+.carte {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.carta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 9rem;
+  padding: 0.9rem 0.5rem 0.8rem;
+  font-family: var(--font);
+  color: var(--inchiostro);
+  text-align: center;
+  background: var(--carta);
+  border: 2px solid rgb(28 26 23 / 0.55);
+  border-radius: 0.35rem;
+  /* filo interno, come il bordo di una carta da gioco hanafuda */
+  box-shadow: inset 0 0 0 0.25rem var(--carta), inset 0 0 0 0.3rem rgb(28 26 23 / 0.25);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease-out, border-color 0.1s ease-out;
+}
+
+.carta:active {
+  transform: scale(0.97);
+}
+
+.carta:focus-visible {
+  outline: 3px solid var(--inchiostro);
+  outline-offset: 3px;
+}
+
+.carta-kanji {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.carta-nome {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.carta-dati {
+  margin-top: auto;
+  font-size: 0.85rem;
+  color: var(--inchiostro-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+/* carta scelta: bordo vermiglione e piccolo sigillo 選 nell'angolo */
+.carta[aria-pressed="true"] {
+  border-color: var(--vermiglione);
+  background: var(--carta-chiara);
+  box-shadow: inset 0 0 0 0.25rem var(--carta-chiara), inset 0 0 0 0.3rem var(--vermiglione);
+}
+
+.carta[aria-pressed="true"] .carta-kanji {
+  color: var(--vermiglione);
+}
+
+.carta[aria-pressed="true"]::after {
+  content: "選";
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--carta);
+  background: var(--vermiglione);
+  border-radius: 0.3rem;
+  transform: rotate(8deg);
+  box-shadow: inset 0 0 0 0.15rem var(--vermiglione), inset 0 0 0 0.22rem var(--carta);
+}
+
+/* ---------- Pannello del taglio ---------- */
+.taglio .valori dd {
+  font-size: 1.2rem;
+}
+
+.taglio.appena {
+  animation: lampo 0.6s ease-out;
+}
+
+@keyframes lampo {
+  from {
+    background-color: rgb(193 58 37 / 0.28);
+    border-color: var(--vermiglione);
+  }
+  to {
+    background-color: var(--carta-chiara);
+  }
+}
+
 /* ---------- Piè di pagina ---------- */
 .piede {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hanko {
+  .hanko,
+  .carta {
     transition: none;
+  }
+
+  .taglio.appena {
+    animation: none;
   }
 }
